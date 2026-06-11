@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>Mineralogija — Interaktivno potovanje</title>
+<meta name="description" content="Interaktivna scrollytelling izkušnja skozi kristale, magmo, metamorfne procese in lastnosti mineralov." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Top progress + side nav ============ -->
+<div id="progress"><div id="progress-bar"></div></div>
+
+<nav id="sidenav" aria-label="Sekcije">
+  <ul>
+    <li><a href="#hero" data-label="Cover" class="active"><span></span></a></li>
+    <li><a href="#history" data-label="Zgodovina"><span></span></a></li>
+    <li><a href="#bragg" data-label="Bragg lab"><span></span></a></li>
+    <li><a href="#mineral" data-label="Mineral"><span></span></a></li>
+    <li><a href="#elements" data-label="Si tetraeder"><span></span></a></li>
+    <li><a href="#bowen" data-label="Bowen reactor"><span></span></a></li>
+    <li><a href="#metamorph" data-label="Metamorfoza"><span></span></a></li>
+    <li><a href="#depth" data-label="Globina"><span></span></a></li>
+    <li><a href="#light" data-label="Light lab"><span></span></a></li>
+    <li><a href="#mohs" data-label="Mohs"><span></span></a></li>
+    <li><a href="#finale" data-label="Finale"><span></span></a></li>
+  </ul>
+</nav>
+
+<button id="notes-toggle" aria-label="Odpri originalne zapiske">
+  <span>+</span> originalni zapiski
+</button>
+
+<!-- ============ Notes drawer (sliding panel) ============ -->
+<aside id="notes-drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>Originalni zapiski</h3>
+    <button id="notes-close" aria-label="Zapri">×</button>
+  </div>
+  <div class="drawer-tabs">
+    <button data-tab="bistvo" class="active">Bistvo</button>
+    <button data-tab="vec">Več</button>
+    <button data-tab="original">Originalno</button>
+    <button data-tab="kviz">Kviz</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"><!-- populated by JS --></div>
+</aside>
+
+<!-- ============================================================ -->
+<!-- 00 HERO — cinematic crystallization                          -->
+<!-- ============================================================ -->
+<section id="hero" class="section hero-section" data-section="hero" data-title="MINERALOGIJA">
+  <canvas id="hero-canvas"></canvas>
+  <!-- decorative crystal SVG behind title -->
+  <div class="hero-crystal-wrap" aria-hidden="true">
+  <svg class="hero-crystal" viewBox="0 0 600 600">
+    <defs>
+      <linearGradient id="hcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6FE2FF" stop-opacity="0.6"/>
+        <stop offset="50%" stop-color="#B58CFF" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#3CD9A2" stop-opacity="0.3"/>
+      </linearGradient>
+      <radialGradient id="hcGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#6FE2FF" stop-opacity="0.35"/>
+        <stop offset="60%" stop-color="#6FE2FF" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#6FE2FF" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="300" cy="300" r="280" fill="url(#hcGlow)"/>
+    <!-- big hexagonal crystal -->
+    <g class="hero-crystal-shape">
+      <polygon points="300,80 470,200 470,400 300,520 130,400 130,200"
+        fill="none" stroke="url(#hcGrad)" stroke-width="1.4"/>
+      <polygon points="300,140 420,225 420,375 300,460 180,375 180,225"
+        fill="none" stroke="url(#hcGrad)" stroke-width="0.9" opacity="0.7"/>
+      <polygon points="300,200 370,250 370,350 300,400 230,350 230,250"
+        fill="none" stroke="url(#hcGrad)" stroke-width="0.6" opacity="0.5"/>
+      <line x1="300" y1="80" x2="300" y2="520" stroke="url(#hcGrad)" stroke-width="0.5" opacity="0.4"/>
+      <line x1="130" y1="200" x2="470" y2="400" stroke="url(#hcGrad)" stroke-width="0.5" opacity="0.4"/>
+      <line x1="470" y1="200" x2="130" y2="400" stroke="url(#hcGrad)" stroke-width="0.5" opacity="0.4"/>
+    </g>
+  </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span>I N T E R A K T I V N O&nbsp;&nbsp;P O T O V A N J E</span></div>
+    <h1 class="hero-title" aria-label="Mineralogija">
+      <span class="char">M</span><span class="char">I</span><span class="char">N</span><span class="char">E</span><span class="char">R</span><span class="char">A</span><span class="char">L</span><span class="char">O</span><span class="char">G</span><span class="char">I</span><span class="char">J</span><span class="char">A</span>
+    </h1>
+    <p class="hero-sub">Skozi kristale, magmo, metamorfne procese in lastnosti mineralov — kot da se spuščaš v notranjost Zemlje.</p>
+    <div class="hero-cta">
+      <a href="#history" class="cta-primary">Začni raziskovanje
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+      </a>
+      <span class="hero-meta">11 sekcij &nbsp;·&nbsp; ~15 min izkušnja</span>
+    </div>
+  </div>
+  <div class="hero-scroll-cue"><span></span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 01 ZGODOVINA — horizontal scroll timeline                   -->
+<!-- ============================================================ -->
+<section id="history" class="section history-section" data-section="history" data-title="Zgodovina">
+  <div class="section-head">
+    <div class="kicker">01 — Zgodovina</div>
+    <h2 class="display-2">Kdo je odkril, da imajo minerali <em>strukturo</em>?</h2>
+    <p class="lede">Od Aristotelovih <em>Meteorologica</em> do Braggove difrakcije. Dva tisočletja opazovanja, ki so kamen spremenila v kristalno mrežo.</p>
+  </div>
+  <div class="history-track">
+    <div class="history-rail">
+      <article class="hcard" data-year="-340">
+        <span class="hcard-year">~340 pr. n. št.</span>
+        <h3>Aristotel</h3>
+        <p><em>Meteorologica</em>. Prvi sistematični poskus razlage izvora kamnin in kovin.</p>
+      </article>
+      <article class="hcard" data-year="-300">
+        <span class="hcard-year">~300 pr. n. št.</span>
+        <h3>Theophrastus</h3>
+        <p><em>De Mineralibus</em>. Klasifikacija kamnov in dragih kamnov.</p>
+      </article>
+      <article class="hcard" data-year="77">
+        <span class="hcard-year">77 n. št.</span>
+        <h3>Plinij Starejši</h3>
+        <p><em>Naturalis Historia</em>. Enciklopedija, ki je preživela srednji vek.</p>
+      </article>
+      <article class="hcard hcard-strong" data-year="1556">
+        <span class="hcard-year">1556</span>
+        <h3>Agricola</h3>
+        <p><em>De Re Metallica</em>. Rojstvo moderne mineralogije in rudarstva.</p>
+      </article>
+      <article class="hcard" data-year="1669">
+        <span class="hcard-year">1669</span>
+        <h3>Nicolas Steno</h3>
+        <p>Prvi zakon kristalografije: <em>koti med ploskvami iste vrste kristala so stalni</em>.</p>
+      </article>
+      <article class="hcard" data-year="1784">
+        <span class="hcard-year">1784</span>
+        <h3>René Haüy</h3>
+        <p>Teorija o ponovljivih gradnikih — predhodnica kristalne mreže.</p>
+      </article>
+      <article class="hcard hcard-strong" data-year="1849">
+        <span class="hcard-year">1849</span>
+        <h3>Auguste Bravais</h3>
+        <p>14 mrež, ki opišejo vsako urejeno notranjo strukturo.</p>
+        <div class="hcard-img"><img src="images/bravais_3d.png" alt="Bravaisove mreže 3D" loading="eager"></div>
+      </article>
+      <article class="hcard" data-year="1912">
+        <span class="hcard-year">1912</span>
+        <h3>Max von Laue</h3>
+        <p>Rentgenski žarki se uklanjajo na kristalih → dokaz, da imajo minerali periodično strukturo.</p>
+        <div class="hcard-img"><img src="images/bravais_2d.png" alt="Bravaisove mreže 2D" loading="eager"></div>
+      </article>
+      <article class="hcard hcard-glow" data-year="1914">
+        <span class="hcard-year">1914</span>
+        <h3>W. H. in W. L. Bragg</h3>
+        <p>Braggov zakon: <em>nλ = 2d&nbsp;sinθ</em>. Lestev iz svetlobe v kristalno strukturo.</p>
+        <div class="hcard-img"><img src="images/bragg_law.png" alt="Braggov zakon" loading="eager"></div>
+      </article>
+      <article class="hcard" data-year="1960">
+        <span class="hcard-year">1960 →</span>
+        <h3>Sodobna mineralogija</h3>
+        <p>Sinhrotron, elektronska mikroskopija, atomska natančnost.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 02 BRAGG LAB — marquee #1                                   -->
+<!-- ============================================================ -->
+<section id="bragg" class="section bragg-section marquee" data-section="bragg" data-title="Bragg lab">
+  <div class="bragg-pin">
+    <div class="bragg-stage">
+      <div class="bragg-bg"></div>
+      <svg class="bragg-svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+        <!-- atoms / lattice -->
+        <g class="lattice">
+          <!-- rows of atoms -->
+          <g class="row" data-row="0">
+            <circle cx="120" cy="200" r="9"/><circle cx="200" cy="200" r="9"/><circle cx="280" cy="200" r="9"/><circle cx="360" cy="200" r="9"/><circle cx="440" cy="200" r="9"/><circle cx="520" cy="200" r="9"/><circle cx="600" cy="200" r="9"/><circle cx="680" cy="200" r="9"/>
+          </g>
+          <g class="row" data-row="1">
+            <circle cx="120" cy="280" r="9"/><circle cx="200" cy="280" r="9"/><circle cx="280" cy="280" r="9"/><circle cx="360" cy="280" r="9"/><circle cx="440" cy="280" r="9"/><circle cx="520" cy="280" r="9"/><circle cx="600" cy="280" r="9"/><circle cx="680" cy="280" r="9"/>
+          </g>
+          <g class="row" data-row="2">
+            <circle cx="120" cy="360" r="9"/><circle cx="200" cy="360" r="9"/><circle cx="280" cy="360" r="9"/><circle cx="360" cy="360" r="9"/><circle cx="440" cy="360" r="9"/><circle cx="520" cy="360" r="9"/><circle cx="600" cy="360" r="9"/><circle cx="680" cy="360" r="9"/>
+          </g>
+        </g>
+        <!-- d spacing marker -->
+        <g class="d-mark">
+          <line x1="80" y1="200" x2="80" y2="280" />
+          <text x="55" y="245" text-anchor="middle">d</text>
+        </g>
+        <!-- incoming beams -->
+        <g class="beam beam-in">
+          <line class="beam-line b1" x1="0" y1="0" x2="400" y2="200" />
+          <line class="beam-line b2" x1="20" y1="0" x2="420" y2="280" />
+        </g>
+        <!-- outgoing beams -->
+        <g class="beam beam-out">
+          <line class="beam-line b3" x1="400" y1="200" x2="800" y2="0" />
+          <line class="beam-line b4" x1="420" y1="280" x2="820" y2="80" />
+        </g>
+        <!-- theta arcs -->
+        <g class="theta">
+          <path d="M 350 200 A 50 50 0 0 1 380 175" />
+          <text x="335" y="190">θ</text>
+          <path d="M 420 200 A 50 50 0 0 0 450 175" />
+          <text x="455" y="190">θ</text>
+        </g>
+      </svg>
+      <div class="bragg-text">
+        <div class="kicker">02 — Marquee</div>
+        <h2 class="display-1">Bragg lab</h2>
+        <p class="bragg-lede">Rentgenski žarek pade na kristal. Atomi v ravninah ga odbijejo. Ko sta razlika v poti in valovna dolžina v pravem razmerju, žarki ojačijo eden drugega — in mineral pove svojo strukturo.</p>
+        <div class="bragg-formula">
+          <span class="char">n</span><span class="char">λ</span><span class="eq">=</span><span class="char">2</span><span class="char">d</span><span class="char"> sin</span><span class="char">θ</span>
+        </div>
+        <ul class="bragg-key">
+          <li><span class="dot c1"></span> <em>λ</em> — valovna dolžina rentgenskega žarka</li>
+          <li><span class="dot c2"></span> <em>d</em> — razdalja med kristalnimi ravninami</li>
+          <li><span class="dot c3"></span> <em>θ</em> — kot, pri katerem nastane ojačitev</li>
+          <li><span class="dot c4"></span> <em>n</em> — celo število (red ojačitve)</li>
+        </ul>
+      </div>
+      <div class="bragg-origin">
+        <img src="images/bragg_law.png" alt="Originalna shema Braggovega zakona iz zapiskov" />
+        <span>iz tvojih zapiskov</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 03 KAJ JE MINERAL                                            -->
+<!-- ============================================================ -->
+<section id="mineral" class="section mineral-section" data-section="mineral" data-title="Kaj je mineral?">
+  <div class="section-head center">
+    <div class="kicker">03 — Definicija</div>
+    <h2 class="display-2">Pet pogojev, ki kos snovi spremenijo v <em>mineral</em>.</h2>
+  </div>
+  <div class="mineral-core">
+    <div class="core-orb"></div>
+    <div class="core-ring"></div>
+    <div class="cond" data-i="0">
+      <span class="cond-num">01</span>
+      <h4>naravna snov</h4>
+      <p>Nastane brez človeka. Sintetični analogi niso minerali.</p>
+    </div>
+    <div class="cond" data-i="1">
+      <span class="cond-num">02</span>
+      <h4>homogena, trdna</h4>
+      <p>Enotna sestava in zgradba po celotnem vzorcu.</p>
+    </div>
+    <div class="cond" data-i="2">
+      <span class="cond-num">03</span>
+      <h4>anorganski izvor</h4>
+      <p>Izjemoma organski — CaCO₃, grafit, diamant, premog.</p>
+    </div>
+    <div class="cond" data-i="3">
+      <span class="cond-num">04</span>
+      <h4>stalna sestava</h4>
+      <p>Pripada isti kemijski skupini; možne so substitucije v mreži.</p>
+    </div>
+    <div class="cond" data-i="4">
+      <span class="cond-num">05</span>
+      <h4>kristalna struktura</h4>
+      <p>Atomi urejeni v periodično mrežo. <em>Brez nje</em> → mineraloid.</p>
+    </div>
+  </div>
+  <div class="vs-split">
+    <div class="vs-side vs-mineral">
+      <span class="vs-tag">mineral</span>
+      <h3>opisan po sestavi <em>+</em> strukturi <em>+</em> naravnem nastanku</h3>
+    </div>
+    <div class="vs-mid">
+      <div class="vs-eq">≠</div>
+      <p>Vsak mineral je kristal,<br/>ni pa vsak kristal mineral.</p>
+    </div>
+    <div class="vs-side vs-crystal">
+      <span class="vs-tag">kristal</span>
+      <h3>opisan zgolj po urejeni notranji strukturi</h3>
+    </div>
+  </div>
+  <div class="exceptions">
+    <div class="exception" data-type="mineraloid">
+      <span class="ex-tag">MINERALOID</span>
+      <p>Ne zadošča vsem pogojem — živo srebro, naravni led.</p>
+    </div>
+    <div class="exception" data-type="amorf">
+      <span class="ex-tag">AMORFNI</span>
+      <p>Trdna snov brez urejene strukture — obsidian, opal, steklo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 04 ELEMENTI + Si TETRAEDER                                  -->
+<!-- ============================================================ -->
+<section id="elements" class="section elements-section" data-section="elements" data-title="Iz česa so minerali">
+  <div class="section-head">
+    <div class="kicker">04 — Gradniki</div>
+    <h2 class="display-2"><em>Osem</em> elementov gradi <em>več kot 90 %</em> mineralov.</h2>
+    <p class="lede">Kisik zavzema skoraj polovico mase skorje in skoraj 94 % njenega volumna. Vse ostalo se v glavnem prilega praznine med njim.</p>
+  </div>
+
+  <div class="elem-grid">
+    <div class="elem" data-pct="46.6" style="--pct:46.6"><span class="sym">O</span><span class="name">kisik</span><span class="pct">46.6 %</span></div>
+    <div class="elem" data-pct="27.7" style="--pct:27.7"><span class="sym">Si</span><span class="name">silicij</span><span class="pct">27.7 %</span></div>
+    <div class="elem" data-pct="8.1"  style="--pct:8.1"><span class="sym">Al</span><span class="name">aluminij</span><span class="pct">8.1 %</span></div>
+    <div class="elem" data-pct="5.0"  style="--pct:5.0"><span class="sym">Fe</span><span class="name">železo</span><span class="pct">5.0 %</span></div>
+    <div class="elem" data-pct="3.6"  style="--pct:3.6"><span class="sym">Ca</span><span class="name">kalcij</span><span class="pct">3.6 %</span></div>
+    <div class="elem" data-pct="2.8"  style="--pct:2.8"><span class="sym">Na</span><span class="name">natrij</span><span class="pct">2.8 %</span></div>
+    <div class="elem" data-pct="2.6"  style="--pct:2.6"><span class="sym">K</span><span class="name">kalij</span><span class="pct">2.6 %</span></div>
+    <div class="elem" data-pct="2.1"  style="--pct:2.1"><span class="sym">Mg</span><span class="name">magnezij</span><span class="pct">2.1 %</span></div>
+  </div>
+
+  <div class="tetra-section">
+    <div class="tetra-stage">
+      <svg class="tetra-svg" viewBox="-100 -100 200 200">
+        <defs>
+          <radialGradient id="oxy" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF6B8E"/>
+            <stop offset="100%" stop-color="#B0314E"/>
+          </radialGradient>
+          <radialGradient id="sil" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#9EE9FF"/>
+            <stop offset="100%" stop-color="#3B7C9A"/>
+          </radialGradient>
+        </defs>
+        <!-- edges -->
+        <g class="tetra-edges" stroke="rgba(111,226,255,0.4)" stroke-width="0.5" fill="none">
+          <line x1="0" y1="-60" x2="-52" y2="30"/>
+          <line x1="0" y1="-60" x2="52" y2="30"/>
+          <line x1="-52" y1="30" x2="52" y2="30"/>
+          <line x1="0" y1="-60" x2="0" y2="0"/>
+          <line x1="-52" y1="30" x2="0" y2="0"/>
+          <line x1="52" y1="30" x2="0" y2="0"/>
+        </g>
+        <!-- oxygens (4) -->
+        <g class="tetra-oxy">
+          <circle class="ox ox1" cx="0" cy="-60" r="14" fill="url(#oxy)"/>
+          <circle class="ox ox2" cx="-52" cy="30" r="14" fill="url(#oxy)"/>
+          <circle class="ox ox3" cx="52" cy="30" r="14" fill="url(#oxy)"/>
+          <circle class="ox ox4" cx="0" cy="0" r="14" fill="url(#oxy)" opacity="0.85"/>
+        </g>
+        <!-- silicon center -->
+        <circle class="tetra-si" cx="0" cy="0" r="10" fill="url(#sil)"/>
+      </svg>
+    </div>
+    <div class="tetra-text">
+      <h3 class="display-3">Silikatni tetraeder</h3>
+      <p>Si v sredini, štirje O v ogliščih. Naboj <em>[SiO₄]⁴⁻</em>. To je atomski lego, iz katerega se sestavi <strong>96 % skorje</strong>.</p>
+      <p class="muted">Verige, plasti, mreže — odvisno od tega, koliko O atomov si tetraedri delijo. Si ostane v sredini, kationi (Al, Fe, K, Mg) se vežejo med njimi za nevtralnost.</p>
+      <div class="tetra-tags">
+        <span class="tag">nezosilikati</span>
+        <span class="tag">sorosilikati</span>
+        <span class="tag">ciklosilikati</span>
+        <span class="tag">inosilikati</span>
+        <span class="tag">filosilikati</span>
+        <span class="tag">tektosilikati</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 05 BOWEN REACTOR — marquee #2                               -->
+<!-- ============================================================ -->
+<section id="bowen" class="section bowen-section marquee" data-section="bowen" data-title="Bowen reactor">
+  <div class="bowen-pin">
+    <div class="bowen-bg" id="bowen-bg"></div>
+    <div class="bowen-stage">
+      <div class="bowen-left">
+        <div class="kicker">05 — Marquee</div>
+        <h2 class="display-1">Bowen reactor</h2>
+        <p class="bowen-lede">Magma se ohlaja od 1600 °C do 600 °C. Minerali ne kristalizirajo naključno — najprej tisti z najvišjim tališčem, nato po vrsti.</p>
+        <div class="bowen-readout">
+          <div class="readout">
+            <span class="label">Temperatura</span>
+            <span class="val" id="bowen-temp">1600 °C</span>
+          </div>
+          <div class="readout">
+            <span class="label">Faza</span>
+            <span class="val" id="bowen-phase">bazična magma</span>
+          </div>
+          <div class="readout">
+            <span class="label">Kamnina</span>
+            <span class="val" id="bowen-rock">peridotit</span>
+          </div>
+        </div>
+        <div class="bowen-explain">
+          <p id="bowen-explain-text">Najbolj bazična, najmanj viskozna magma. Bogata Fe in Mg. Kristalizirati začneta olivin in Ca-plagioklaz.</p>
+        </div>
+      </div>
+
+      <div class="bowen-center">
+        <div class="thermometer">
+          <div class="therm-fill" id="therm-fill"></div>
+          <div class="therm-marks">
+            <span data-t="1600">1600°</span>
+            <span data-t="1200">1200°</span>
+            <span data-t="900">900°</span>
+            <span data-t="600">600°</span>
+          </div>
+          <div class="therm-marker" id="therm-marker">▶</div>
+        </div>
+      </div>
+
+      <div class="bowen-right">
+        <div class="bowen-ladder">
+          <div class="rung" data-t="1500" data-rock="peridotit" data-phase="bazična magma" data-text="Olivin in Ca-plagioklaz prva kristalizirata. Magma se začne osiromaševati Fe in Mg.">
+            <span class="rung-name">olivin</span>
+            <span class="rung-meta">+ Ca-plagioklaz</span>
+          </div>
+          <div class="rung" data-t="1300" data-rock="gabro / bazalt" data-phase="mafična magma" data-text="Piroksen iz olivina (diskontinuirana serija). Plagioklazi postajajo bolj Na-bogati.">
+            <span class="rung-name">piroksen</span>
+            <span class="rung-meta">+ Na-Ca plagioklaz</span>
+          </div>
+          <div class="rung" data-t="1100" data-rock="diorit / andezit" data-phase="srednja magma" data-text="Hornblenda. Magma se bogati s Si, Al, K, vodo.">
+            <span class="rung-name">hornblenda</span>
+            <span class="rung-meta">+ plagioklaz</span>
+          </div>
+          <div class="rung" data-t="900" data-rock="granit / riolit" data-phase="felzična/kisla magma" data-text="Biotit. Magma postaja viskozna in eksplozivna ob izbruhu.">
+            <span class="rung-name">biotit</span>
+            <span class="rung-meta">+ Na-plagioklaz</span>
+          </div>
+          <div class="rung" data-t="800" data-rock="granit" data-phase="zadnji ostanki" data-text="K-glinenec, muskovit. Nizkotemperaturne, kisle taline.">
+            <span class="rung-name">K-glinenec</span>
+            <span class="rung-meta">+ muskovit</span>
+          </div>
+          <div class="rung" data-t="700" data-rock="granit / pegmatit" data-phase="pegmatitna faza" data-text="Kremen kristalizira nazadnje. Pegmatitne taline — veliki kristali, bogati z vodo.">
+            <span class="rung-name">kremen</span>
+            <span class="rung-meta">+ zeolit, hidrotermalni</span>
+          </div>
+        </div>
+        <div class="bowen-origin">
+          <img src="images/bowen_series.png" alt="Originalni Bowenov reakcijski diagram" />
+          <span>diagram iz tvojih zapiskov</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 06 METAMORFOZA — interaktivni P-T                           -->
+<!-- ============================================================ -->
+<section id="metamorph" class="section metamorph-section" data-section="metamorph" data-title="Metamorfoza">
+  <div class="section-head">
+    <div class="kicker">06 — Metamorfoza</div>
+    <h2 class="display-2">Mineral je <em>črni zapisovalnik</em> pogojev, v katerih je kamnina nastala.</h2>
+    <p class="lede">Spreminjajo se tlak in temperatura. Stari minerali izginejo, novi nastanejo — vsak v svojem polju stabilnosti.</p>
+  </div>
+  <div class="pt-stage">
+    <div class="pt-graph" id="pt-graph">
+      <img class="pt-bg" src="images/pt_al2sio5.png" alt="Al₂SiO₅ P-T fazni diagram" />
+      <div class="pt-overlay">
+        <div class="pt-axis pt-axis-x"><span>400°C</span><span>500°C</span><span>600°C</span><span>700°C</span><span>800°C</span></div>
+        <div class="pt-axis pt-axis-y"><span>1.0</span><span>0.8</span><span>0.6</span><span>0.4</span><span>0.2</span></div>
+        <div class="pt-point" id="pt-point"><span>▲</span></div>
+        <div class="pt-path"></div>
+      </div>
+    </div>
+    <div class="pt-text">
+      <div class="pt-mineral" id="pt-mineral">
+        <span class="pt-mineral-tag">trenutno stabilen</span>
+        <h3 id="pt-mineral-name">Kianit</h3>
+        <p id="pt-mineral-desc">Visok tlak, nizka do srednja temperatura. Pogosto v globokih conah regionalne metamorfoze.</p>
+      </div>
+      <div class="pt-help">Premakni miško po grafu, da spreminjaš tlak in temperaturo.</div>
+      <div class="pt-types">
+        <div class="ptype"><span class="ptype-tag">kontaktna</span><p>stik intruzije z okoliško kamnino — predvsem T</p></div>
+        <div class="ptype"><span class="ptype-tag">regionalna</span><p>visok T in P na velikih območjih — nastajanje gorovij</p></div>
+        <div class="ptype"><span class="ptype-tag">progradna</span><p>P in T naraščata → pogrezanje</p></div>
+        <div class="ptype"><span class="ptype-tag">retrogradna</span><p>P in T padata → dviganje</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 07 DEPTH DIVE — marquee #3                                  -->
+<!-- ============================================================ -->
+<section id="depth" class="section depth-section marquee" data-section="depth" data-title="Depth dive">
+  <div class="depth-pin">
+    <div class="depth-stars"></div>
+    <div class="depth-gradient"></div>
+    <div class="depth-stage">
+      <div class="depth-left">
+        <div class="kicker">07 — Marquee</div>
+        <h2 class="display-1">Spust v notranjost</h2>
+        <p class="depth-lede">Pod skorjo pritisk narašča, gostota se veča, atomi se preurejajo. Pri 410 km in 660 km olivin spremeni strukturo. To je globina, ki jo skoraj nihče ne pozna — nam jo sporočajo le kimberliti in diamanti.</p>
+        <div class="depth-stats">
+          <div class="dstat"><span class="dlabel">globina</span><span class="dval" id="depth-km">0 km</span></div>
+          <div class="dstat"><span class="dlabel">tlak</span><span class="dval" id="depth-pressure">0 GPa</span></div>
+          <div class="dstat"><span class="dlabel">gostota</span><span class="dval" id="depth-density">2.8 g/cm³</span></div>
+          <div class="dstat"><span class="dlabel">faza</span><span class="dval" id="depth-phase">skorja</span></div>
+        </div>
+      </div>
+      <div class="depth-right">
+        <div class="depth-marker" id="depth-marker">
+          <div class="marker-dot"></div>
+          <span class="marker-label" id="depth-marker-label">skorja</span>
+        </div>
+        <div class="depth-bar">
+          <div class="depth-bar-fill" id="depth-bar-fill"></div>
+          <div class="depth-tick" style="top:5%"><span>Moho · 35 km</span></div>
+          <div class="depth-tick" style="top:35%"><span>410 km · olivin → wadsleyit</span></div>
+          <div class="depth-tick" style="top:55%"><span>660 km · ringwoodit → perovskit</span></div>
+          <div class="depth-tick" style="top:85%"><span>~2900 km · meja jedra</span></div>
+        </div>
+        <div class="depth-mineral" id="depth-mineral">
+          <svg viewBox="-50 -50 100 100" class="dmineral-svg" id="dmineral-svg">
+            <g class="dmineral-lattice">
+              <polygon points="0,-35 30,-15 30,20 0,40 -30,20 -30,-15" fill="none" stroke="#6FE2FF" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="6" fill="#3CD9A2"/>
+              <circle cx="0" cy="-25" r="4" fill="#FF6B8E"/>
+              <circle cx="22" cy="-10" r="4" fill="#FF6B8E"/>
+              <circle cx="22" cy="15" r="4" fill="#FF6B8E"/>
+              <circle cx="0" cy="28" r="4" fill="#FF6B8E"/>
+              <circle cx="-22" cy="15" r="4" fill="#FF6B8E"/>
+              <circle cx="-22" cy="-10" r="4" fill="#FF6B8E"/>
+            </g>
+          </svg>
+          <div class="dmineral-text">
+            <span class="dmineral-tag" id="depth-mineral-tag">struktura olivina</span>
+            <span class="dmineral-fact" id="depth-mineral-fact">Si v tetraedru, KŠ = 4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="depth-finale" id="depth-finale">
+      <h3>Kimberliti — sporočila iz globine.</h3>
+      <p>Močne vulkanske eksplozije, ki na površje prinesejo koščke globokega plašča. Pogosto bogate z diamanti.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 08 LIGHT LAB — marquee #4                                   -->
+<!-- ============================================================ -->
+<section id="light" class="section light-section marquee" data-section="light" data-title="Light lab">
+  <div class="light-pin">
+    <div class="light-stage">
+      <div class="light-bg"></div>
+      <div class="light-left">
+        <div class="kicker">08 — Marquee</div>
+        <h2 class="display-1">Light lab</h2>
+        <p class="light-lede">Kako mineral igra s svetlobo. Klikni efekt na desni — kristal v sredini se spremeni v real-time.</p>
+      </div>
+
+      <div class="light-center">
+        <div class="crystal" id="crystal">
+          <div class="crystal-core"></div>
+          <div class="crystal-facet f1"></div>
+          <div class="crystal-facet f2"></div>
+          <div class="crystal-facet f3"></div>
+          <div class="crystal-facet f4"></div>
+          <div class="crystal-glow"></div>
+        </div>
+        <div class="light-readout">
+          <span class="lr-tag" id="lr-tag">SIJAJ</span>
+          <span class="lr-desc" id="lr-desc">odboj svetlobe od površine — kovinski, nekovinski, biserni…</span>
+        </div>
+      </div>
+
+      <div class="light-right">
+        <button class="leffect active" data-effect="sijaj">sijaj</button>
+        <button class="leffect" data-effect="dihroizem">dihroizem</button>
+        <button class="leffect" data-effect="opalescence">opalescenca</button>
+        <button class="leffect" data-effect="iridescence">iridescenca</button>
+        <button class="leffect" data-effect="labradorescence">labradorescenca</button>
+        <button class="leffect" data-effect="asterism">asterizem</button>
+        <button class="leffect" data-effect="catseye">mačje oko</button>
+        <button class="leffect" data-effect="fluorescence">UV fluorescenca</button>
+      </div>
+    </div>
+    <div class="light-strip">
+      <div class="lcard"><img src="images/dichroism.png" alt="Dihroizem turmalin"/><span>dihroizem · turmalin</span></div>
+      <div class="lcard"><img src="images/cats_eye.png" alt="Mačje oko"/><span>chatoyancy · krizoberil</span></div>
+      <div class="lcard"><img src="images/asterism.png" alt="Asterizem"/><span>asterizem · zvezdni safir</span></div>
+      <div class="lcard"><img src="images/aventurescence.png" alt="Aventurescenca"/><span>aventurescenca · sončni kamen</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 09 MOHS + CLEAVAGE                                          -->
+<!-- ============================================================ -->
+<section id="mohs" class="section mohs-section" data-section="mohs" data-title="Mohs + razkolnost">
+  <div class="section-head">
+    <div class="kicker">09 — Mehanske lastnosti</div>
+    <h2 class="display-2">Trdota in razkolnost — kako se mineral <em>obrambi</em>.</h2>
+  </div>
+  <div class="mohs-stage">
+    <div class="mohs-scale" id="mohs-scale">
+      <div class="mrung" data-h="10" style="--h:10"><span class="mn">10</span><span class="mname">Diamant</span></div>
+      <div class="mrung" data-h="9"  style="--h:9"><span class="mn">9</span><span class="mname">Korund</span></div>
+      <div class="mrung" data-h="8"  style="--h:8"><span class="mn">8</span><span class="mname">Topaz</span></div>
+      <div class="mrung" data-h="7"  style="--h:7"><span class="mn">7</span><span class="mname">Kremen</span></div>
+      <div class="mrung" data-h="6"  style="--h:6"><span class="mn">6</span><span class="mname">Ortoklaz</span></div>
+      <div class="mrung" data-h="5"  style="--h:5"><span class="mn">5</span><span class="mname">Apatit</span></div>
+      <div class="mrung" data-h="4"  style="--h:4"><span class="mn">4</span><span class="mname">Fluorit</span></div>
+      <div class="mrung" data-h="3"  style="--h:3"><span class="mn">3</span><span class="mname">Kalcit</span></div>
+      <div class="mrung" data-h="2"  style="--h:2"><span class="mn">2</span><span class="mname">Sadra</span></div>
+      <div class="mrung" data-h="1"  style="--h:1"><span class="mn">1</span><span class="mname">Lojevec</span></div>
+    </div>
+    <div class="mohs-side">
+      <h3 class="display-3">Kdo opraska koga?</h3>
+      <p class="muted">Mohsova lestvica ni linearna — diamant je daleč nad korundom.</p>
+      <div class="scratch-tester">
+        <div class="st-row">
+          <label>napadalec</label>
+          <select id="atk">
+            <option value="10">Diamant (10)</option>
+            <option value="9">Korund (9)</option>
+            <option value="8">Topaz (8)</option>
+            <option value="7" selected>Kremen (7)</option>
+            <option value="6">Ortoklaz (6)</option>
+            <option value="5">Apatit (5)</option>
+            <option value="4">Fluorit (4)</option>
+            <option value="3">Kalcit (3)</option>
+            <option value="2">Sadra (2)</option>
+            <option value="1">Lojevec (1)</option>
+          </select>
+        </div>
+        <div class="st-row">
+          <label>obramba</label>
+          <select id="def">
+            <option value="10">Diamant (10)</option>
+            <option value="9">Korund (9)</option>
+            <option value="8">Topaz (8)</option>
+            <option value="7">Kremen (7)</option>
+            <option value="6">Ortoklaz (6)</option>
+            <option value="5">Apatit (5)</option>
+            <option value="4" selected>Fluorit (4)</option>
+            <option value="3">Kalcit (3)</option>
+            <option value="2">Sadra (2)</option>
+            <option value="1">Lojevec (1)</option>
+          </select>
+        </div>
+        <div class="st-result" id="st-result">Kremen opraska Fluorit.</div>
+      </div>
+      <div class="cleavage-card">
+        <h4>Razkolnost</h4>
+        <p>Lomljenje po notranjih ravninah šibkosti — skoraj kot čokolada po že narejenih črtah.</p>
+        <ul class="cleavage-list">
+          <li><span class="cdot cd1"></span> odlična — sljuda</li>
+          <li><span class="cdot cd2"></span> dobra — kalcit</li>
+          <li><span class="cdot cd3"></span> jasna — glinenec</li>
+          <li><span class="cdot cd4"></span> slaba — žveplo</li>
+          <li><span class="cdot cd5"></span> odsotna — kremen (samo lom)</li>
+        </ul>
+        <a class="reveal-orig" href="#" data-orig="cleavage">Pokaži originalno tabelo razkolnosti →</a>
+      </div>
+    </div>
+  </div>
+  <div class="orig-overlay" id="orig-overlay">
+    <button class="orig-close">×</button>
+    <img id="orig-img" src="" alt="originalna slika iz zapiskov" />
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 10 FINALE                                                   -->
+<!-- ============================================================ -->
+<section id="finale" class="section finale-section" data-section="finale" data-title="Finale">
+  <div class="finale-stage">
+    <div class="finale-bg"></div>
+    <div class="kicker">10 — Recap</div>
+    <h2 class="display-1">Kaj si zdaj <em>razumel</em>.</h2>
+    <p class="lede">Pet velikih idej, ki si jih nesel skozi celotno potovanje.</p>
+    <div class="recap-grid">
+      <div class="recap"><span class="rnum">01</span><h4>Mineral</h4><p>Naravna, homogena, anorganska, urejena, s stalno (a ne fiksno) sestavo.</p></div>
+      <div class="recap"><span class="rnum">02</span><h4>Bragg</h4><p>nλ = 2d sinθ — svetloba kot lestev v notranjo strukturo.</p></div>
+      <div class="recap"><span class="rnum">03</span><h4>Bowen</h4><p>Magma se ohlaja; minerali kristalijo po temperaturi. Olivin prvi, kremen zadnji.</p></div>
+      <div class="recap"><span class="rnum">04</span><h4>Metamorfoza</h4><p>P–T zapisovalnik. Granat, sillimanit, andaluzit, kianit pripovedujejo zgodbo kamnine.</p></div>
+      <div class="recap"><span class="rnum">05</span><h4>Lastnosti</h4><p>Struktura → trdota, razkolnost, sijaj, barva. Vse je posledica notranjega reda.</p></div>
+    </div>
+    <div class="exam-mode">
+      <h3>Exam mode — 5 hitrih vprašanj</h3>
+      <ol>
+        <li>Kateri mineral kristalizira prvi po Bowenu? <em>(olivin)</em></li>
+        <li>Kaj poda Braggov zakon? <em>(razmerje med λ, d, θ in n)</em></li>
+        <li>Kateri Al₂SiO₅ polimorf je stabilen pri visokem tlaku? <em>(kianit)</em></li>
+        <li>Pri kateri globini olivin postane wadsleyit? <em>(~410 km)</em></li>
+        <li>Kateri mineral ima trdoto 10 po Mohsu? <em>(diamant)</em></li>
+      </ol>
+    </div>
+    <div class="finale-back"><a href="#hero">↑ Nazaj na začetek</a></div>
+    <div class="credits">
+      <p>Vsebina iz tvojih zapiskov o mineralogiji. Vizualna izkušnja zgrajena z GSAP + Lenis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ libs ============ -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
